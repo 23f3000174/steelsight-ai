@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import tempfile
 from pathlib import Path
 from typing import Callable, Iterable, Sequence
 
@@ -58,7 +59,11 @@ def resolve_ckpt_dir(
         return ckpt_dir
 
     cache = Path(os.environ.get("SG_CACHE", Path.home() / ".cache" / "surfaceguard")) / "ckpt_final"
-    cache.mkdir(parents=True, exist_ok=True)
+    try:
+        cache.mkdir(parents=True, exist_ok=True)
+    except OSError:  # read-only home (some sandboxes): fall back to the temp directory
+        cache = Path(tempfile.gettempdir()) / "surfaceguard" / "ckpt_final"
+        cache.mkdir(parents=True, exist_ok=True)
     try:
         from huggingface_hub import hf_hub_download
     except ImportError as exc:  # pragma: no cover
