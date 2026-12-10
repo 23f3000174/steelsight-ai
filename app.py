@@ -17,7 +17,17 @@ import streamlit as st
 import torch
 from PIL import Image
 
-from surfaceguard import CLASSES, FINAL_PARAMS, H, W, SurfaceGuard, class_panel, color_overlay, rle_encode
+from surfaceguard import (
+    CLASSES,
+    FINAL_PARAMS,
+    H,
+    W,
+    SurfaceGuard,
+    class_panel,
+    color_overlay,
+    resolve_ckpt_dir,
+    rle_encode,
+)
 
 ASSETS = Path(__file__).parent / "assets"
 SAMPLES = ASSETS / "samples"
@@ -40,13 +50,10 @@ st.set_page_config(page_title="SurfaceGuard AI · defect segmentation", page_ico
 @st.cache_resource(show_spinner=False)
 def get_predictor(members: tuple[str, ...], weights: tuple[tuple[str, float], ...]) -> SurfaceGuard:
     torch.set_num_threads(int(os.environ.get("SG_THREADS", max(1, min(4, os.cpu_count() or 1)))))
-    predictor = SurfaceGuard(members=list(members), weights=dict(weights), ckpt_dir=CKPT_DIR)
+    ckpt_dir = resolve_ckpt_dir(members, CKPT_DIR)
+    predictor = SurfaceGuard(members=list(members), weights=dict(weights), ckpt_dir=ckpt_dir)
     predictor.warmup()
     return predictor
-
-
-def available_members() -> set[str]:
-    return {p.stem for p in CKPT_DIR.glob("*.pt")}
 
 
 def load_grayscale(data: bytes) -> np.ndarray:
@@ -84,10 +91,6 @@ def png_bytes(arr: np.ndarray) -> bytes:
 st.sidebar.title("⚙️ Settings")
 preset_name = st.sidebar.selectbox("Model", list(PRESETS), index=0)
 members, weights = PRESETS[preset_name]
-missing = set(members) - available_members()
-if missing:
-    st.sidebar.error(f"Missing checkpoints: {', '.join(sorted(missing))}")
-    st.stop()
 
 tta = st.sidebar.toggle(
     "Flip test-time augmentation",
@@ -111,9 +114,6 @@ st.sidebar.markdown("---")
 st.sidebar.caption(
     "CPU inference. The ensemble runs 2 models x 3 views per strip, so a prediction takes a few seconds."
 )
-
-if "params" not in st.session_state:
-    st.session_state.params = params
 
 
 # ---------------------------------------------------------------------------------------
@@ -191,7 +191,13 @@ else:
     items = [(Path(u.name).stem, load_grayscale(u.read())) for u in uploads]
 
 try:
-    predictor = get_predictor(tuple(members), tuple(weights.items()))
+    needs_download = any(not (CKPT_DIR / f"{m}.pt").exists() for m in members)
+    label = (
+        "First run: downloading the model weights (~290 MB) and loading them…"
+        if needs_download else "Loading the models…"
+    )
+    with st.spinner(label):
+        predictor = get_predictor(tuple(members), tuple(weights.items()))
     with st.spinner("Running the ensemble…"):
         results = run_prediction(predictor, items)
 except Exception as exc:  # keep the app alive and show the problem

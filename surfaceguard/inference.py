@@ -14,9 +14,9 @@ The pipeline reproduces the final Kaggle recipe:
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+import shutil
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import Callable, Iterable, Sequence
 
 import numpy as np
 import torch
@@ -35,6 +35,49 @@ FINAL_PARAMS = [
 BLEND = {"effb4": 0.30516491334067225, "mitb3": 0.6948350866593277}
 
 DEFAULT_CKPT_DIR = Path(os.environ.get("SG_CKPT", "ckpt_final"))
+
+# public Hugging Face *model* repository that hosts the trained checkpoints
+WEIGHT_REPO = os.environ.get("SG_WEIGHT_REPO", "tayyab995/surfaceguard-weights")
+
+
+def resolve_ckpt_dir(
+    names: Iterable[str],
+    ckpt_dir: Path | str | None = None,
+    repo_id: str = WEIGHT_REPO,
+    progress: Callable[[int, int, str], None] | None = None,
+) -> Path:
+    """Return a directory holding ``<name>.pt`` for every requested model.
+
+    Weights that are not next to the app are downloaded once from the public Hugging Face
+    repository into ``~/.cache/surfaceguard`` (handy on Streamlit Community Cloud, where the
+    clone does not carry the 290 MB of checkpoints).
+    """
+    names = list(names)
+    ckpt_dir = Path(ckpt_dir or DEFAULT_CKPT_DIR)
+    if all((ckpt_dir / f"{name}.pt").exists() for name in names):
+        return ckpt_dir
+
+    cache = Path(os.environ.get("SG_CACHE", Path.home() / ".cache" / "surfaceguard")) / "ckpt_final"
+    cache.mkdir(parents=True, exist_ok=True)
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError as exc:  # pragma: no cover
+        raise RuntimeError(
+            "checkpoints are missing and huggingface_hub is not installed; "
+            "run `python scripts/download_weights.py`"
+        ) from exc
+
+    for i, name in enumerate(names):
+        dest = cache / f"{name}.pt"
+        if dest.exists():
+            continue
+        if progress:
+            progress(i, len(names), name)
+        src = hf_hub_download(repo_id=repo_id, filename=f"ckpt_final/{name}.pt")
+        shutil.copyfile(src, dest)
+    if progress:
+        progress(len(names), len(names), "done")
+    return cache
 
 
 def get_device() -> torch.device:

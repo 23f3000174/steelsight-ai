@@ -2,6 +2,7 @@
 
 from .inference import (
     BLEND,
+    COLORS,
     CLASSES,
     FINAL_PARAMS,
     SurfaceGuard,
@@ -9,6 +10,7 @@ from .inference import (
     color_overlay,
     postprocess,
     predict_views,
+    resolve_ckpt_dir,
     rle_decode,
     rle_encode,
 )
@@ -16,6 +18,7 @@ from .models import H, W, ScratchUNet, build_model
 
 __all__ = [
     "BLEND",
+    "COLORS",
     "CLASSES",
     "FINAL_PARAMS",
     "SurfaceGuard",
@@ -23,6 +26,7 @@ __all__ = [
     "color_overlay",
     "postprocess",
     "predict_views",
+    "resolve_ckpt_dir",
     "rle_decode",
     "rle_encode",
     "H",

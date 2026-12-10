@@ -6,12 +6,19 @@ actually present, and exports competition-format RLE masks.
 
 | | |
 |---|---|
-| **Live app** | https://huggingface.co/spaces/tayyab995/surfaceguard |
+| **Live app** | **https://surfaceguard-ai.streamlit.app** (Streamlit Community Cloud) |
+| **Weights** | https://huggingface.co/tayyab995/surfaceguard-weights |
 | **Kaggle score** | **0.73275** — rank **83 / 1,429** teams (`industrial-surface-defect-detection`) |
 | **Task** | Multilabel semantic segmentation (4 independent sigmoid masks, overlaps allowed) |
 | **Input** | 128 × 800 grayscale JPEG strip, 102,400 px |
 | **Model** | EfficientNet-B4 U-Net ×0.305 + SegFormer MiT-B3 U-Net ×0.695, 67.6 M params, 3-view flip TTA |
 | **Author** | Mohammad Tayyab (`23f3000174`), IIT Madras BS — Deep Learning & Generative AI project, Term 3 2026 |
+
+![SurfaceGuard predictions on three held-out test strips](docs/demo.png)
+
+*Real predictions from this repository's code on three test strips: the input strip on the left, the
+ensemble overlay on the right (A pink, B green, C blue, D yellow). Regenerate with
+`python scripts/make_demo_figure.py`.*
 
 ---
 
@@ -56,43 +63,58 @@ All of this is adjustable in the sidebar (model, TTA on/off, per-class threshold
 ## 3. Repository layout
 
 ```
-app.py                      Streamlit application (UI, exports)
+app.py                        Streamlit application (UI, exports)
 surfaceguard/
-  models.py                 ScratchUNet + smp.Unet factory (efficientnet-b4, mit_b3)
-  inference.py              checkpoints, flip TTA, blend, post-processing, RLE, overlays
-ckpt_final/                 trained weights (git-lfs): effb4.pt, mitb3.pt, scratch.pt
-assets/samples/             bundled demo strips
-scripts/deploy_space.py     assembles + uploads the Hugging Face Space
-Dockerfile                  Space image (CPU-only torch)
+  models.py                   ScratchUNet + smp.Unet factory (efficientnet-b4, mit_b3)
+  inference.py                checkpoints, flip TTA, blend, post-processing, RLE, overlays
+ckpt_final/                   trained weights, ~290 MB (fetched, see §4)
+assets/samples/               bundled demo strips
+scripts/download_weights.py   pulls the checkpoints from the Hugging Face Space
+scripts/deploy_space.py       assembles + uploads the Space
+scripts/make_demo_figure.py   regenerates docs/demo.png
+Dockerfile                    Space image (CPU-only torch)
 requirements.txt
-HF_README.md                Space card (front matter) used by the deploy script
-reports/                    full project handoff document + Kaggle notebook
+HF_README.md                  Space card (front matter) used by the deploy script
+docs/demo.png                 figure used in this README
+reports/                      full project handoff document + Kaggle notebook
 ```
 
 ## 4. Run it
 
-**Docker (same image as the Space)**
+**Streamlit Community Cloud (the live app)** — this repo is deploy-ready, weights are fetched on
+first run:
+
+1. <https://share.streamlit.io/deploy?repository=23f3000174/surfaceguard-ai&branch=main&mainModule=app.py>
+2. Sign in with GitHub, keep repo `23f3000174/surfaceguard-ai`, branch `main`, main file `app.py`.
+3. **Deploy**. The first boot installs CPU torch (~2 min) and downloads the 290 MB of weights once.
+
+**Docker** (works on any host, e.g. a Hugging Face *Docker* Space on a PRO plan)
 
 ```bash
 docker build -t surfaceguard .
 docker run -p 7860:7860 surfaceguard
 # http://localhost:7860
+# publishing:  export HF_TOKEN=hf_xxx && python scripts/deploy_space.py
 ```
 
 **Local Python**
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
-pip install -r requirements.txt
+pip install -r requirements.txt     # CPU wheels via --extra-index-url
 streamlit run app.py
+# http://localhost:8501
 ```
 
-Weights are ~290 MB and are fetched with git-lfs. If you cloned without LFS:
+Weights are ~290 MB and are **not** stored in this GitHub repository. The app downloads them on first
+run; to pre-fetch them (no token needed, the repository is public):
 
 ```bash
-git lfs install && git lfs pull
+python scripts/download_weights.py
 ```
+
+The script needs `huggingface_hub` (`pip install huggingface_hub`), which is already pulled in by
+`segmentation-models-pytorch`.
 
 ## 5. Training (summary)
 

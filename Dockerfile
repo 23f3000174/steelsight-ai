@@ -13,9 +13,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-# CPU-only PyTorch wheels: ~200 MB instead of the multi-GB CUDA build.
-RUN pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0 \
-    && pip install -r requirements.txt
+# requirements.txt pins CPU-only torch wheels (--extra-index-url download.pytorch.org/whl/cpu)
+RUN pip install -r requirements.txt
 
 COPY . .
 

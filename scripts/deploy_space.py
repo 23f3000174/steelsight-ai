@@ -30,7 +30,9 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO_ID = os.environ.get("HF_REPO", "tayyab995/surfaceguard")
 
 INCLUDE_FILES = ["app.py", "Dockerfile", "requirements.txt"]
-INCLUDE_DIRS = ["surfaceguard", "ckpt_final", "assets", ".streamlit"]
+INCLUDE_DIRS = ["surfaceguard", "assets", "docs", ".streamlit"]
+# only the checkpoints the app can use (mitb3_trainonly.pt is the calibration copy, not needed here)
+WEIGHTS = ["effb4.pt", "mitb3.pt", "scratch.pt"]
 SKIP_PATTERNS = {"__pycache__", ".ipynb_checkpoints", "*.pyc"}
 GITATTRIBUTES = """\
 *.pt filter=lfs diff=lfs merge=lfs -text
@@ -39,6 +41,7 @@ GITATTRIBUTES = """\
 
 
 def build(src: Path, dst: Path) -> Path:
+    dst.mkdir(parents=True, exist_ok=True)
     for name in INCLUDE_FILES:
         shutil.copy2(src / name, dst / name)
     for name in INCLUDE_DIRS:
@@ -48,6 +51,9 @@ def build(src: Path, dst: Path) -> Path:
                 dst / name,
                 ignore=shutil.ignore_patterns(*SKIP_PATTERNS),
             )
+    (dst / "ckpt_final").mkdir(exist_ok=True)
+    for name in WEIGHTS:
+        shutil.copy2(src / "ckpt_final" / name, dst / "ckpt_final" / name)
     # the Space card lives at README.md inside the Space repository
     shutil.copy2(src / "HF_README.md", dst / "README.md")
     (dst / ".gitattributes").write_text(GITATTRIBUTES)
