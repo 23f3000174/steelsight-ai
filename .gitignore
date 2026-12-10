@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+*.log
+outputs/
+# trained weights: stored with git-lfs in the Hugging Face Space
+ckpt_final/*.pt
