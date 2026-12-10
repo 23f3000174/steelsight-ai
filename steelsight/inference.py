@@ -1,4 +1,4 @@
-"""Inference, ensemble blending, post-processing and RLE helpers for SurfaceGuard.
+"""Inference, ensemble blending, post-processing and RLE helpers for SteelSight.
 
 The pipeline reproduces the final Kaggle recipe:
 
@@ -38,7 +38,7 @@ BLEND = {"effb4": 0.30516491334067225, "mitb3": 0.6948350866593277}
 DEFAULT_CKPT_DIR = Path(os.environ.get("SG_CKPT", "ckpt_final"))
 
 # public Hugging Face *model* repository that hosts the trained checkpoints
-WEIGHT_REPO = os.environ.get("SG_WEIGHT_REPO", "tayyab995/surfaceguard-weights")
+WEIGHT_REPO = os.environ.get("SG_WEIGHT_REPO", "tayyab995/steelsight-weights")
 
 
 def resolve_ckpt_dir(
@@ -50,7 +50,7 @@ def resolve_ckpt_dir(
     """Return a directory holding ``<name>.pt`` for every requested model.
 
     Weights that are not next to the app are downloaded once from the public Hugging Face
-    repository into ``~/.cache/surfaceguard`` (handy on Streamlit Community Cloud, where the
+    repository into ``~/.cache/steelsight`` (handy on Streamlit Community Cloud, where the
     clone does not carry the 290 MB of checkpoints).
     """
     names = list(names)
@@ -58,11 +58,11 @@ def resolve_ckpt_dir(
     if all((ckpt_dir / f"{name}.pt").exists() for name in names):
         return ckpt_dir
 
-    cache = Path(os.environ.get("SG_CACHE", Path.home() / ".cache" / "surfaceguard")) / "ckpt_final"
+    cache = Path(os.environ.get("SG_CACHE", Path.home() / ".cache" / "steelsight")) / "ckpt_final"
     try:
         cache.mkdir(parents=True, exist_ok=True)
     except OSError:  # read-only home (some sandboxes): fall back to the temp directory
-        cache = Path(tempfile.gettempdir()) / "surfaceguard" / "ckpt_final"
+        cache = Path(tempfile.gettempdir()) / "steelsight" / "ckpt_final"
         cache.mkdir(parents=True, exist_ok=True)
     try:
         from huggingface_hub import hf_hub_download
@@ -140,7 +140,7 @@ def postprocess(seg: torch.Tensor, cls: torch.Tensor, params: Sequence[dict] | N
     return out
 
 
-class SurfaceGuard:
+class SteelSight:
     """Holds the loaded ensemble and produces masks for one strip at a time."""
 
     def __init__(self, members: Iterable[str] | None = None, weights: dict | None = None,

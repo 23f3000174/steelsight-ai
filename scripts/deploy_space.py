@@ -13,7 +13,7 @@ Usage
 
 Environment
 -----------
-    HF_REPO   repo id of the Space (default: tayyab995/surfaceguard)
+    HF_REPO   repo id of the Space (default: tayyab995/steelsight)
     SG_THREADS torch threads inside the Space (default: 4, set in the Dockerfile as well)
 """
 
@@ -27,10 +27,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO_ID = os.environ.get("HF_REPO", "tayyab995/surfaceguard")
+REPO_ID = os.environ.get("HF_REPO", "tayyab995/steelsight")
 
 INCLUDE_FILES = ["app.py", "Dockerfile", "requirements.txt"]
-INCLUDE_DIRS = ["surfaceguard", "assets", "docs", ".streamlit"]
+INCLUDE_DIRS = ["steelsight", "assets", "docs", ".streamlit"]
 # only the checkpoints the app can use (mitb3_trainonly.pt is the calibration copy, not needed here)
 WEIGHTS = ["effb4.pt", "mitb3.pt", "scratch.pt"]
 SKIP_PATTERNS = {"__pycache__", ".ipynb_checkpoints", "*.pyc"}
@@ -93,7 +93,7 @@ def main() -> int:
             folder_path=str(stage),
             repo_id=args.repo,
             repo_type="space",
-            commit_message="Deploy SurfaceGuard AI (EfficientNet-B4 + MiT-B3 ensemble)",
+            commit_message="Deploy SteelSight AI (EfficientNet-B4 + MiT-B3 ensemble)",
         )
         print(f"done -> https://huggingface.co/spaces/{args.repo}")
         return 0

@@ -14,9 +14,9 @@ metrics:
   - dice
 ---
 
-# SurfaceGuard AI — checkpoints
+# SteelSight AI — checkpoints
 
-Trained weights for [SurfaceGuard AI](https://github.com/23f3000174/surfaceguard-ai), a pixel-level
+Trained weights for [SteelSight AI](https://github.com/23f3000174/steelsight-ai), a pixel-level
 defect segmentation model for 128 × 800 industrial steel strips (classes `defect_a` … `defect_d`).
 
 | file | architecture | params | role |
@@ -31,10 +31,10 @@ Every checkpoint is a dict with `model` (state dict), `epoch`, `name`, `ema`, `a
 
 ```python
 import torch
-from surfaceguard.models import build_model      # github.com/23f3000174/surfaceguard-ai
+from steelsight.models import build_model      # github.com/23f3000174/steelsight-ai
 from huggingface_hub import hf_hub_download
 
-path = hf_hub_download("tayyab995/surfaceguard-weights", "ckpt_final/mitb3.pt")
+path = hf_hub_download("tayyab995/steelsight-weights", "ckpt_final/mitb3.pt")
 ck = torch.load(path, map_location="cpu", weights_only=True)
 model = build_model("mitb3", pretrained=False)
 model.load_state_dict(ck["model"])
@@ -43,7 +43,7 @@ model.eval()
 
 Inference: normalise `(x/255 - 0.5)/0.5`, average the identity/horizontal-flip/vertical-flip
 predictions, blend `0.305 × B4 + 0.695 × MiT-B3`, then per-class `threshold / gate / min_area`
-filtering — see `surfaceguard/inference.py`.
+filtering — see `steelsight/inference.py`.
 
 ## Results
 
@@ -52,6 +52,6 @@ Tuned out-of-fit validation score of the train-only blend: **0.7699**.
 
 ## Live demo
 
-<https://surfaceguard-ai.streamlit.app> · Code: <https://github.com/23f3000174/surfaceguard-ai>
+<https://23f3000174-surfaceguard-ai-app-c15lwn.streamlit.app> · Code: <https://github.com/23f3000174/steelsight-ai>
 
 MIT license. Author: Mohammad Tayyab (23f3000174), IIT Madras BS in Data Science.

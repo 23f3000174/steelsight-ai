@@ -1,5 +1,5 @@
 ---
-title: SurfaceGuard AI
+title: SteelSight AI
 emoji: 🔬
 colorFrom: indigo
 colorTo: gray
@@ -10,7 +10,7 @@ license: mit
 short_description: Pixel-level defect segmentation for steel strips
 ---
 
-# 🔬 SurfaceGuard AI
+# 🔬 SteelSight AI
 
 Pixel-level defect segmentation for industrial steel strips — four defect classes, a U-Net ensemble,
 flip test-time augmentation and a few lines of per-class post-processing.
@@ -33,5 +33,5 @@ three-view flip TTA, per-class `threshold / gate / min_area` calibration.
 * Strip 6 in the sample list is a clean strip — the interesting part there is that the model correctly
   predicts *nothing*.
 
-Full code, training recipe and report: <https://github.com/23f3000174/surfaceguard-ai> ·
+Full code, training recipe and report: <https://github.com/23f3000174/steelsight-ai> ·
 Mohammad Tayyab (23f3000174), IIT Madras BS in Data Science, Deep Learning & Generative AI project, Term 3 2026.

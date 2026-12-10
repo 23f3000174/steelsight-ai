@@ -19,7 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from surfaceguard import CLASSES, COLORS, SurfaceGuard, color_overlay  # noqa: E402
+from steelsight import CLASSES, COLORS, SteelSight, color_overlay  # noqa: E402
 DOCS = ROOT / "docs"
 DOCS.mkdir(exist_ok=True)
 
@@ -33,7 +33,7 @@ def main() -> int:
         images.append((e["image_id"], img))
 
     torch.set_num_threads(8)
-    model = SurfaceGuard().warmup()
+    model = SteelSight().warmup()
     out = model(torch.from_numpy(np.stack([i for _, i in images])), tta=True)
 
     fig, axes = plt.subplots(len(images), 2, figsize=(13, 2.15 * len(images)), dpi=170)
@@ -53,7 +53,7 @@ def main() -> int:
     names = {"defect_a": "A", "defect_b": "B", "defect_c": "C", "defect_d": "D"}
     handles = [Patch(color=np.array(COLORS[c]) / 255, label=names[c]) for c in CLASSES]
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=9)
-    fig.suptitle("SurfaceGuard AI · B4 + MiT-B3 ensemble, flip TTA, tuned post-processing",
+    fig.suptitle("SteelSight AI · B4 + MiT-B3 ensemble, flip TTA, tuned post-processing",
                  fontsize=11, y=1.0, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0.04, 1, 0.99))
     path = DOCS / "demo.png"

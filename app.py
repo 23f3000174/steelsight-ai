@@ -1,4 +1,4 @@
-"""SurfaceGuard AI -- Streamlit demo for industrial surface defect segmentation.
+"""SteelSight AI -- Streamlit demo for industrial surface defect segmentation.
 
 Run locally:  streamlit run app.py
 """
@@ -17,12 +17,12 @@ import streamlit as st
 import torch
 from PIL import Image
 
-from surfaceguard import (
+from steelsight import (
     CLASSES,
     FINAL_PARAMS,
     H,
     W,
-    SurfaceGuard,
+    SteelSight,
     class_panel,
     color_overlay,
     resolve_ckpt_dir,
@@ -41,17 +41,17 @@ PRESETS = {
 }
 FRIENDLY = {"defect_a": "Defect A", "defect_b": "Defect B", "defect_c": "Defect C", "defect_d": "Defect D"}
 
-st.set_page_config(page_title="SurfaceGuard AI · defect segmentation", page_icon="🔬", layout="wide")
+st.set_page_config(page_title="SteelSight AI · defect segmentation", page_icon="🔬", layout="wide")
 
 
 # ---------------------------------------------------------------------------------------
 # Model loading
 # ---------------------------------------------------------------------------------------
 @st.cache_resource(show_spinner=False)
-def get_predictor(members: tuple[str, ...], weights: tuple[tuple[str, float], ...]) -> SurfaceGuard:
+def get_predictor(members: tuple[str, ...], weights: tuple[tuple[str, float], ...]) -> SteelSight:
     torch.set_num_threads(int(os.environ.get("SG_THREADS", max(1, min(4, os.cpu_count() or 1)))))
     ckpt_dir = resolve_ckpt_dir(members, CKPT_DIR)
-    predictor = SurfaceGuard(members=list(members), weights=dict(weights), ckpt_dir=ckpt_dir)
+    predictor = SteelSight(members=list(members), weights=dict(weights), ckpt_dir=ckpt_dir)
     predictor.warmup()
     return predictor
 
@@ -119,7 +119,7 @@ st.sidebar.caption(
 # ---------------------------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------------------------
-st.title("🔬 SurfaceGuard AI")
+st.title("🔬 SteelSight AI")
 st.markdown(
     "Pixel-level defect segmentation for industrial steel strips. "
     "Two U-Nets — **EfficientNet-B4** and a **SegFormer MiT-B3** encoder — are blended after flip TTA and "
@@ -171,7 +171,7 @@ st.divider()
 # ---------------------------------------------------------------------------------------
 # Run
 # ---------------------------------------------------------------------------------------
-def run_prediction(predictor: SurfaceGuard, images: list[tuple[str, np.ndarray]]):
+def run_prediction(predictor: SteelSight, images: list[tuple[str, np.ndarray]]):
     outputs = []
     for name, img in images:
         t0 = time.perf_counter()
@@ -300,7 +300,7 @@ if len(results) > 1:
     st.download_button(
         "⬇️ Download all predictions (CSV)",
         all_rows.to_csv(index=False),
-        file_name="surfaceguard_predictions.csv",
+        file_name="steelsight_predictions.csv",
         mime="text/csv",
     )
 
@@ -330,6 +330,6 @@ full project report, training recipe and error analysis.
     )
 
 st.caption(
-    "SurfaceGuard AI · Mohammad Tayyab (23f3000174) · IIT Madras BS, Deep Learning & Generative AI project · "
+    "SteelSight AI · Mohammad Tayyab (23f3000174) · IIT Madras BS, Deep Learning & Generative AI project · "
     "all four masks are independent sigmoids, so overlapping classes are allowed."
 )

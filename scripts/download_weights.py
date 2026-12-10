@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-REPO_ID = "tayyab995/surfaceguard-weights"
+REPO_ID = "tayyab995/steelsight-weights"
 FILES = ["ckpt_final/effb4.pt", "ckpt_final/mitb3.pt", "ckpt_final/scratch.pt"]
 
 

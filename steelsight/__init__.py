@@ -1,11 +1,11 @@
-"""SurfaceGuard: industrial surface defect segmentation."""
+"""SteelSight: industrial surface defect segmentation."""
 
 from .inference import (
     BLEND,
     COLORS,
     CLASSES,
     FINAL_PARAMS,
-    SurfaceGuard,
+    SteelSight,
     class_panel,
     color_overlay,
     postprocess,
@@ -21,7 +21,7 @@ __all__ = [
     "COLORS",
     "CLASSES",
     "FINAL_PARAMS",
-    "SurfaceGuard",
+    "SteelSight",
     "class_panel",
     "color_overlay",
     "postprocess",

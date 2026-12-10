@@ -1,4 +1,4 @@
-"""Model definitions for SurfaceGuard.
+"""Model definitions for SteelSight.
 
 Every model maps a batch of strips ``(B, 1, 128, 800)`` to
 

@@ -1,4 +1,4 @@
-# 🔬 SurfaceGuard AI — industrial surface defect segmentation
+# 🔬 SteelSight AI — pixel-level industrial surface defect segmentation
 
 Pixel-level defect detection for industrial steel strips. Given a 128 × 800 grayscale strip, the model
 segments four defect classes (`defect_a`, `defect_b`, `defect_c`, `defect_d`), decides which classes are
@@ -7,19 +7,19 @@ actually present, and exports competition-format RLE masks.
 | | |
 |---|---|
 | **Live app** | **https://23f3000174-surfaceguard-ai-app-c15lwn.streamlit.app** (Streamlit Community Cloud) |
-| **Weights** | https://huggingface.co/tayyab995/surfaceguard-weights |
+| **Weights** | https://huggingface.co/tayyab995/steelsight-weights |
 | **Kaggle score** | **0.73275** — rank **83 / 1,429** teams (`industrial-surface-defect-detection`) |
 | **Task** | Multilabel semantic segmentation (4 independent sigmoid masks, overlaps allowed) |
 | **Input** | 128 × 800 grayscale JPEG strip, 102,400 px |
 | **Model** | EfficientNet-B4 U-Net ×0.305 + SegFormer MiT-B3 U-Net ×0.695, 67.6 M params, 3-view flip TTA |
 | **Author** | Mohammad Tayyab (`23f3000174`), IIT Madras BS — Deep Learning & Generative AI project, Term 3 2026 |
 
-[![SurfaceGuard AI on Streamlit Community Cloud](docs/app.png)](https://23f3000174-surfaceguard-ai-app-c15lwn.streamlit.app/)
+[![SteelSight AI on Streamlit Community Cloud](docs/app.png)](https://23f3000174-surfaceguard-ai-app-c15lwn.streamlit.app/)
 
 *The deployed app: pick a sample strip or upload your own, get per-class masks, presence scores, pixel areas
 and RLE exports.*
 
-![SurfaceGuard predictions on three held-out test strips](docs/demo.png)
+![SteelSight predictions on three held-out test strips](docs/demo.png)
 
 *Real predictions from this repository's code on three test strips: the input strip on the left, the
 ensemble overlay on the right (A pink, B green, C blue, D yellow). Regenerate with
@@ -69,7 +69,7 @@ All of this is adjustable in the sidebar (model, TTA on/off, per-class threshold
 
 ```
 app.py                        Streamlit application (UI, exports)
-surfaceguard/
+steelsight/
   models.py                   ScratchUNet + smp.Unet factory (efficientnet-b4, mit_b3)
   inference.py                checkpoints, flip TTA, blend, post-processing, RLE, overlays
 ckpt_final/                   trained weights, ~290 MB (fetched, see §4)
@@ -89,15 +89,15 @@ reports/                      full project handoff document + Kaggle notebook
 **Streamlit Community Cloud (the live app)** — this repo is deploy-ready, weights are fetched on
 first run:
 
-1. <https://share.streamlit.io/deploy?repository=23f3000174/surfaceguard-ai&branch=main&mainModule=app.py>
-2. Sign in with GitHub, keep repo `23f3000174/surfaceguard-ai`, branch `main`, main file `app.py`.
+1. <https://share.streamlit.io/deploy?repository=23f3000174/steelsight-ai&branch=main&mainModule=app.py>
+2. Sign in with GitHub, keep repo `23f3000174/steelsight-ai`, branch `main`, main file `app.py`.
 3. **Deploy**. The first boot installs CPU torch (~2 min) and downloads the 290 MB of weights once.
 
 **Docker** (works on any host, e.g. a Hugging Face *Docker* Space on a PRO plan)
 
 ```bash
-docker build -t surfaceguard .
-docker run -p 7860:7860 surfaceguard
+docker build -t steelsight .
+docker run -p 7860:7860 steelsight
 # http://localhost:7860
 # publishing:  export HF_TOKEN=hf_xxx && python scripts/deploy_space.py
 ```
@@ -149,4 +149,4 @@ The script needs `huggingface_hub` (`pip install huggingface_hub`), which is alr
 * U-Net — Ronneberger et al., 2015 · EfficientNet — Tan & Le, 2019 · SegFormer — Xie et al., 2021 ·
   Segmentation Models PyTorch.
 
-MIT licensed. Full project handoff: [`reports/SurfaceGuard_AI_Complete_Project_Handoff.md`](reports/SurfaceGuard_AI_Complete_Project_Handoff.md).
+MIT licensed. Full project handoff: [`reports/SteelSight_AI_Complete_Project_Handoff.md`](reports/SteelSight_AI_Complete_Project_Handoff.md).
