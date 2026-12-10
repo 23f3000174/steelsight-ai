@@ -6,13 +6,18 @@ actually present, and exports competition-format RLE masks.
 
 | | |
 |---|---|
-| **Live app** | **https://surfaceguard-ai.streamlit.app** (Streamlit Community Cloud) |
+| **Live app** | **https://23f3000174-surfaceguard-ai-app-c15lwn.streamlit.app** (Streamlit Community Cloud) |
 | **Weights** | https://huggingface.co/tayyab995/surfaceguard-weights |
 | **Kaggle score** | **0.73275** — rank **83 / 1,429** teams (`industrial-surface-defect-detection`) |
 | **Task** | Multilabel semantic segmentation (4 independent sigmoid masks, overlaps allowed) |
 | **Input** | 128 × 800 grayscale JPEG strip, 102,400 px |
 | **Model** | EfficientNet-B4 U-Net ×0.305 + SegFormer MiT-B3 U-Net ×0.695, 67.6 M params, 3-view flip TTA |
 | **Author** | Mohammad Tayyab (`23f3000174`), IIT Madras BS — Deep Learning & Generative AI project, Term 3 2026 |
+
+[![SurfaceGuard AI on Streamlit Community Cloud](docs/app.png)](https://23f3000174-surfaceguard-ai-app-c15lwn.streamlit.app/)
+
+*The deployed app: pick a sample strip or upload your own, get per-class masks, presence scores, pixel areas
+and RLE exports.*
 
 ![SurfaceGuard predictions on three held-out test strips](docs/demo.png)
 
